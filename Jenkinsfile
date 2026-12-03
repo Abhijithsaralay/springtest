@@ -1,3 +1,4 @@
+
 pipeline {
 
     agent any
@@ -10,77 +11,54 @@ pipeline {
     stages {
 
         stage('Checkout') {
-
             steps {
-
-                git branch: 'main',
-                    url: 'https://github.com/Abhijithsaralay/employee-management.git'
-
+                echo 'GitHub source code checkout successful'
             }
         }
 
         stage('Build') {
-
             steps {
-
-                echo 'Building Spring Boot Application'
-
+                echo 'Compiling Spring Boot application'
                 bat 'mvn clean compile'
-
             }
         }
 
         stage('Test') {
-
             steps {
-
-                echo 'Executing Unit Tests'
-
+                echo 'Executing JUnit test cases'
                 bat 'mvn test'
-
             }
         }
 
         stage('Package') {
-
             steps {
-
-                echo 'Generating JAR File'
-
-                bat 'mvn clean package -DskipTests'
-
+                echo 'Creating executable JAR'
+                bat 'mvn package -DskipTests'
             }
         }
 
         stage('Archive') {
-
             steps {
-
                 archiveArtifacts artifacts: 'target/*.jar',
                     fingerprint: true
-
             }
         }
     }
 
     post {
+        always {
+            junit allowEmptyResults: true,
+                testResults: 'target/surefire-reports/*.xml'
+
+            echo 'Jenkins pipeline execution completed'
+        }
 
         success {
-
-            echo 'Spring Boot Application Build Successful'
-
+            echo 'Spring Boot build successful'
         }
 
         failure {
-
-            echo 'Spring Boot Application Build Failed'
-
-        }
-
-        always {
-
-            echo 'Jenkins Pipeline Execution Completed'
-
+            echo 'Spring Boot build failed'
         }
     }
 }
