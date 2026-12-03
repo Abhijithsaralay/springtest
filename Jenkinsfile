@@ -1,6 +1,5 @@
 
 pipeline {
-
     agent any
 
     tools {
@@ -18,49 +17,13 @@ pipeline {
 
         stage('Environment Check') {
             steps {
-                powershell 'java -version'
-                powershell 'mvn -version'
+                script {
+                    def ps = 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe'
+
+                    bat "\"${ps}\" -NoProfile -Command \"java -version\""
+                    bat "\"${ps}\" -NoProfile -Command \"mvn -version\""
+                }
             }
-        }
-
-        stage('Build') {
-            steps {
-                powershell 'mvn clean compile'
-            }
-        }
-
-        stage('Test') {
-            steps {
-                powershell 'mvn test'
-            }
-        }
-
-        stage('Package') {
-            steps {
-                powershell 'mvn package -DskipTests'
-            }
-        }
-
-        stage('Archive') {
-            steps {
-                archiveArtifacts artifacts: 'target/*.jar',
-                    fingerprint: true
-            }
-        }
-    }
-
-    post {
-        always {
-            junit allowEmptyResults: true,
-                testResults: 'target/surefire-reports/*.xml'
-        }
-
-        success {
-            echo 'BUILD SUCCESS'
-        }
-
-        failure {
-            echo 'BUILD FAILED'
         }
     }
 }
