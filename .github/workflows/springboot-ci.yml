@@ -38,7 +38,7 @@ jobs:
         run: mvn clean compile
 
       - name: Execute Unit Tests
-        run: mvn test
+        run: mvn clean test
 
       - name: Package Spring Boot Application
         run: mvn package -DskipTests
