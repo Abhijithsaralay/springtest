@@ -12,6 +12,17 @@ class EmployeeApplicationTests {
     @Autowired
     private MockMvc mockMvc;
 
+	  @Test
+       void testAddEmployee() throws Exception {
+
+        mockMvc.perform(post("/api/add")
+                .contentType("text/plain")
+                .content("Abhijith"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(
+                    "Employee added successfully: Abhijith"));
+    }
+
     @Test
     void shouldReturnEmployeeList() throws Exception {
 
