@@ -12,28 +12,32 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo 'GitHub source code checkout successful'
+                echo 'GitHub Checkout Successful'
+            }
+        }
+
+        stage('Environment Check') {
+            steps {
+                powershell 'java -version'
+                powershell 'mvn -version'
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Compiling Spring Boot application'
-                bat 'mvn clean compile'
+                powershell 'mvn clean compile'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Executing JUnit test cases'
-                bat 'mvn test'
+                powershell 'mvn test'
             }
         }
 
         stage('Package') {
             steps {
-                echo 'Creating executable JAR'
-                bat 'mvn package -DskipTests'
+                powershell 'mvn package -DskipTests'
             }
         }
 
@@ -49,16 +53,14 @@ pipeline {
         always {
             junit allowEmptyResults: true,
                 testResults: 'target/surefire-reports/*.xml'
-
-            echo 'Jenkins pipeline execution completed'
         }
 
         success {
-            echo 'Spring Boot build successful'
+            echo 'BUILD SUCCESS'
         }
 
         failure {
-            echo 'Spring Boot build failed'
+            echo 'BUILD FAILED'
         }
     }
 }
